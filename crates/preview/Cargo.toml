@@ -1,0 +1,9 @@
+[package]
+name = "preview"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fxarchive.workspace = true
+glacier.workspace = true
+serde.workspace = true

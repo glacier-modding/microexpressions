@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/binary",
+    "crates/fxarchive",
+    "crates/glacier",
+    "crates/lipsync",
+    "crates/mx-cli",
+    "crates/preview",
+    "crates/studio",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+binary = { path = "crates/binary" }
+fxarchive = { path = "crates/fxarchive" }
+glacier = { path = "crates/glacier" }
+lipsync = { path = "crates/lipsync" }
+preview = { path = "crates/preview" }
+studio = { path = "crates/studio" }
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+ort = "=2.0.0-rc.15"
+rayon = "1"
+rpkg-rs = "1.4"
+rubato = "5"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+symphonia = { version = "0.6", default-features = false, features = [
+    "aac",
+    "adpcm",
+    "aiff",
+    "flac",
+    "isomp4",
+    "mp3",
+    "ogg",
+    "pcm",
+    "vorbis",
+    "wav",
+] }
+thiserror = "2"
+tiny_http = "0.12"
+ww2ogg = "0.1"

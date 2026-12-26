@@ -1,0 +1,52 @@
+:root {
+	--surface: #17181c;
+	--surface-raised: #202228;
+	--surface-sunken: #101114;
+	--border: #2e3038;
+	--text: #e4e5ea;
+	--text-muted: #9395a1;
+	--accent: #e0483a;
+	--danger: #ff8a7a;
+	--radius: 6px;
+
+	color-scheme: dark;
+	font-family:
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		sans-serif;
+	font-size: 14px;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	background: var(--surface);
+	color: var(--text);
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+	background: var(--surface-raised);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 0.35rem 0.6rem;
+}
+
+button {
+	cursor: pointer;
+}
+
+button:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}

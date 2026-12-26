@@ -1,0 +1,9 @@
+[package]
+name = "fxarchive"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+binary.workspace = true
+serde.workspace = true
+thiserror.workspace = true
