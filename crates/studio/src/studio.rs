@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use fxarchive::{Actor, Anim, AnimCurve, AnimSet, GAME_FRAME_RATE};
 use glacier::{
@@ -11,6 +11,7 @@ use lipsync::{PerformanceOptions, PhonemeRecognizer, PhonemeTrack, Speech, Timed
 use preview::FaceRig;
 use serde::{Deserialize, Serialize};
 
+use crate::game_lines::GameLines;
 use crate::head::{BASE_MALE_ACTOR, HEAD_PRESETS, HeadSummary, LoadedHead};
 use crate::line::{
     AudioDescription, Curve, LineDescription, PhonemeDescription, PoseTrackDescription, curves_of,
@@ -29,6 +30,7 @@ pub struct Studio {
     speech_model: Option<SpeechModel>,
     recognizer: Mutex<Option<PhonemeRecognizer>>,
     last_heard: Mutex<Option<(AudioSource, Arc<SpokenAudio>)>>,
+    game_lines: OnceLock<GameLines>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -59,7 +61,7 @@ impl Take {
     }
 }
 
-/// Everything the interface can ask for, whichever way the question arrives.
+/// Everything the interface can ask for.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(
     tag = "command",
@@ -96,6 +98,10 @@ pub enum Request {
         start_time: f32,
         end_time: f32,
     },
+    /// Lines of the game that what has been typed so far could be naming.
+    LineSuggestions {
+        typed: String,
+    },
 }
 
 impl Studio {
@@ -125,6 +131,9 @@ impl Studio {
                 start_time,
                 end_time,
             } => self.poses(&head, &curves, start_time, end_time),
+            Request::LineSuggestions { typed } => {
+                Ok(Packet::describing(&self.game_lines().like(&typed)))
+            }
         }
     }
 
@@ -151,6 +160,7 @@ impl Studio {
             speech_model,
             recognizer: Mutex::default(),
             last_heard: Mutex::default(),
+            game_lines: OnceLock::new(),
         })
     }
 
@@ -376,6 +386,12 @@ impl Studio {
             .ok_or(Error::NoSpeechModel)?
             .recognize(speech)?;
         Ok(PhonemeTrack::most_likely(&scores))
+    }
+
+    /// Reading every line takes seconds, so they are listed once, when first asked about.
+    fn game_lines(&self) -> &GameLines {
+        self.game_lines
+            .get_or_init(|| GameLines::listing(&self.files, self.platform))
     }
 
     fn game_anim_set(&self, line: &str) -> Result<AnimSet> {

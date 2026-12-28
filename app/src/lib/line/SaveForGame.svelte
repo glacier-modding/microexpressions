@@ -7,6 +7,7 @@
 		type SavedLine,
 		type Take
 	} from '#lib/backend/requests.ts';
+	import LineField from '#lib/line/LineField.svelte';
 
 	interface Props {
 		take: Take;
@@ -24,6 +25,7 @@
 	let saving = $state(false);
 	let saved = $state<SavedLine>();
 	let failure = $state<string>();
+	let form: HTMLFormElement;
 
 	const line = $derived<LineInGame>(
 		replacesALine ? { replaced: replacedLine.trim() } : { added: newLineName.trim() }
@@ -37,8 +39,14 @@
 		failure = undefined;
 	});
 
+	/** Saves once everything is filled in, and until then points at what is missing. */
+	export function submit() {
+		form.requestSubmit();
+	}
+
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
+		if (!readyToSave) return;
 		saving = true;
 		try {
 			saved = await saveForGame(take, line, platform, folder.trim());
@@ -52,18 +60,19 @@
 	}
 </script>
 
-<form onsubmit={save}>
+<form bind:this={form} onsubmit={save}>
 	<fieldset>
 		<label>
 			<input type="radio" bind:group={replacesALine} value={true} />
 			Replaces
 		</label>
-		<input
+		<LineField
 			bind:value={replacedLine}
 			aria-label="Line it replaces"
 			placeholder="Resource id or path of a game line"
-			size="28"
+			size={28}
 			disabled={!replacesALine}
+			required
 		/>
 		<label>
 			<input type="radio" bind:group={replacesALine} value={false} />
@@ -75,6 +84,7 @@
 			placeholder="mymod/guard/Greeting_001"
 			size="24"
 			disabled={replacesALine}
+			required
 		/>
 	</fieldset>
 	<label>
@@ -86,7 +96,7 @@
 	</label>
 	<label>
 		Into
-		<input bind:value={folder} placeholder="A content folder of your mod" size="30" />
+		<input bind:value={folder} placeholder="A content folder of your mod" size="30" required />
 	</label>
 	<button type="submit" disabled={!readyToSave}>Save</button>
 </form>

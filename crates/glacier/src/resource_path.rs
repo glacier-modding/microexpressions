@@ -110,7 +110,7 @@ pub fn audio_source_path_for_line(line: &str) -> Option<String> {
     })
 }
 
-fn line_within_voice_folders(audio_source_path: &str) -> Option<String> {
+pub fn line_within_voice_folders(audio_source_path: &str) -> Option<String> {
     let folders_and_file: Vec<&str> = audio_source_path
         .split(['\\', '/'])
         .filter(|name| !name.is_empty())

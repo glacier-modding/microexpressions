@@ -100,7 +100,7 @@ enum Command {
         speech: SpeechModelLocation,
     },
 
-    /// Answer the editor interface's requests over HTTP on this machine
+    /// Answer requests over HTTP on this machine
     Serve {
         #[arg(long, default_value_t = 8717)]
         port: u16,

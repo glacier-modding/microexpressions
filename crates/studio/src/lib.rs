@@ -1,5 +1,6 @@
 mod dialogue;
 mod error;
+mod game_lines;
 mod head;
 mod line;
 mod packet;

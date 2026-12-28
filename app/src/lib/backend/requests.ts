@@ -1,5 +1,5 @@
+import { invoke } from '@tauri-apps/api/core';
 import { Packet, type Span } from './packet.ts';
-import { send } from './transport.ts';
 
 export interface HeadSummary {
 	key: string;
@@ -98,6 +98,12 @@ export interface SavedLine {
 	voicePath: string;
 }
 
+export interface LineSuggestion {
+	id: string;
+	line: string;
+	path: string | null;
+}
+
 type Request =
 	| { command: 'summary' }
 	| { command: 'head'; head: string }
@@ -105,10 +111,23 @@ type Request =
 	| { command: 'audio'; audio: AudioSource }
 	| ({ command: 'performance' } & Take)
 	| ({ command: 'save'; line: LineInGame; platform: Platform; folder: string } & Take)
-	| { command: 'poses'; head: string; curves: Curve[]; startTime: number; endTime: number };
+	| { command: 'poses'; head: string; curves: Curve[]; startTime: number; endTime: number }
+	| { command: 'lineSuggestions'; typed: string };
 
 async function ask<Description>(request: Request): Promise<Packet<Description>> {
-	return new Packet(await send(request));
+	return new Packet(await invoke<ArrayBuffer>('answer', { request }));
+}
+
+export function rememberedGameFolder(): Promise<string | null> {
+	return invoke('game_folder');
+}
+
+export function gameFolderInSteam(): Promise<string | null> {
+	return invoke('steam_game_folder');
+}
+
+export function openGameIn(folder: string): Promise<void> {
+	return invoke('choose_game_folder', { folder });
 }
 
 export async function loadSummary(): Promise<Summary> {
@@ -148,4 +167,8 @@ export function bakePoses(
 	endTime: number
 ): Promise<Packet<PoseTrackDescription>> {
 	return ask({ command: 'poses', head, curves, startTime, endTime });
+}
+
+export async function suggestLines(typed: string): Promise<LineSuggestion[]> {
+	return (await ask<LineSuggestion[]>({ command: 'lineSuggestions', typed })).description;
 }

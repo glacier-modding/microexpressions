@@ -80,6 +80,18 @@ impl GameFiles {
             .collect()
     }
 
+    pub fn latest_of_type(&self, resource_type: &str) -> Vec<PackagedResource> {
+        let mut resources = self.resources_of_type(resource_type);
+        resources.retain(|resource| {
+            let newest_holder = self.newest_package_holding[&resource.id];
+            Arc::ptr_eq(
+                &resource.package,
+                &self.packages_in_mount_order[newest_holder],
+            )
+        });
+        resources
+    }
+
     pub fn latest(&self, id: RuntimeResourceID) -> Option<PackagedResource> {
         let mount_position = *self.newest_package_holding.get(&id)?;
         Some(PackagedResource {

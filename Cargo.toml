@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "app/src-tauri",
     "crates/binary",
     "crates/fxarchive",
     "crates/glacier",
@@ -41,6 +42,9 @@ symphonia = { version = "0.6", default-features = false, features = [
     "vorbis",
     "wav",
 ] }
+tauri = "2"
+tauri-build = "2"
+tauri-plugin-dialog = "2"
 thiserror = "2"
 tiny_http = "0.12"
 ww2ogg = "0.1"
