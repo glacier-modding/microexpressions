@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test-and-build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-latest
+            cli: target/release/mx.exe
+          - platform: macos-arm64
+            runner: macos-latest
+            cli: mx-macos-arm64.tar.gz
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            cli: mx-linux-x64.tar.gz
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev patchelf xdg-utils
+
+      - uses: jdx/mise-action@v5
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install frontend packages
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the frontend
+        working-directory: app
+        run: pnpm check
+
+      - name: Test
+        run: just test
+
+      - name: Build the CLI
+        run: cargo build --release --locked --package mx-cli
+
+      - name: Build the app
+        run: just build
+        env:
+          # Without at least an ad-hoc signature, macOS calls a downloaded app damaged.
+          APPLE_SIGNING_IDENTITY: '-'
+
+      # Artifact zips drop the executable bit.
+      - name: Pack the CLI
+        if: runner.os != 'Windows'
+        run: tar -czf ${{ matrix.cli }} -C target/release mx
+
+      - name: Upload the CLI
+        uses: actions/upload-artifact@v7
+        with:
+          name: mx-${{ matrix.platform }}
+          path: ${{ matrix.cli }}
+          archive: ${{ runner.os == 'Windows' }}
+          if-no-files-found: error
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: microexpressions-${{ matrix.platform }}
+          path: |
+            target/release/bundle/*/*.exe
+            target/release/bundle/*/*.msi
+            target/release/bundle/*/*.dmg
+            target/release/bundle/*/*.AppImage
+            target/release/bundle/*/*.deb
+            target/release/bundle/*/*.rpm
+          if-no-files-found: error

@@ -1,4 +1,5 @@
-/// The mouth poses the game's actors blend between while speaking.
+/// The poses the game's actors blend between as they speak: nine of the mouth, then the throat
+/// and the nostrils, which the game also moves by the sound being made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SpeechTarget {
     Open,
@@ -10,10 +11,12 @@ pub enum SpeechTarget {
     TongueBack,
     TongueOnRoof,
     TongueOnTeeth,
+    AdamsApple,
+    Nostrils,
 }
 
 impl SpeechTarget {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 11] = [
         Self::Open,
         Self::Wide,
         Self::Rounded,
@@ -23,6 +26,8 @@ impl SpeechTarget {
         Self::TongueBack,
         Self::TongueOnRoof,
         Self::TongueOnTeeth,
+        Self::AdamsApple,
+        Self::Nostrils,
     ];
 
     pub fn curve_name(self) -> &'static str {
@@ -36,6 +41,8 @@ impl SpeechTarget {
             Self::TongueBack => "tBack",
             Self::TongueOnRoof => "tRoof",
             Self::TongueOnTeeth => "tTeeth",
+            Self::AdamsApple => "Adams_Apple",
+            Self::Nostrils => "Nostril_Dilate",
         }
     }
 }
