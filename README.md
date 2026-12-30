@@ -4,7 +4,7 @@ A Glacier 2 FaceFX editor.
 
 ## Prerequisites
 
-You will need to download a model for lip-syncing to output IPA phenomes. I recommend [wav2vec2-lv-60-espeak-cv-ft (ONNX)](https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX), specifically `model_q4f16.onnx` (the 4-bit quantized one with 16-bit floats, ~197 MB).
+You will need to download a model for lip-syncing to output IPA phonemes. I recommend [wav2vec2-lv-60-espeak-cv-ft (ONNX)](https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX), specifically `model_q4f16.onnx` (the 4-bit quantized one with 16-bit floats, ~197 MB).
 
 ## Usage
 
